@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Grandma Dentures: Hallway of Doom</title>
+<style>
+  html,body{margin:0;padding:0;overflow:hidden;background:#2a1f2d;font-family:"Comic Sans MS","Chalkboard SE",cursive,sans-serif;height:100%}
+  #c{display:block;width:100vw;height:100vh;touch-action:none}
+  .overlay{position:absolute;left:0;top:0;width:100%;height:100%;display:flex;flex-direction:column;
+    align-items:center;justify-content:center;text-align:center;color:#ffe9f2;z-index:10;
+    background:rgba(30,15,35,.82);padding:16px;box-sizing:border-box}
+  .hidden{display:none!important}
+  h1{font-size:min(6vw,44px);color:#ffb3d1;text-shadow:3px 3px 0 #5a1040;margin:.2em 0}
+  h2{font-size:min(8vw,56px);color:#ff5a7a;margin:.2em 0}
+  p,li{font-size:min(4.2vw,20px);max-width:640px;line-height:1.45}
+  button{font-family:inherit;font-size:min(5vw,24px);padding:.5em 1.4em;margin-top:14px;cursor:pointer;
+    background:#ff5a7a;color:#fff;border:none;border-radius:14px;box-shadow:0 5px 0 #8e1e3c}
+  button:active{transform:translateY(4px);box-shadow:0 1px 0 #8e1e3c}
+  #hud{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;
+    color:#fff;text-shadow:2px 2px 0 #000;font-size:min(4.6vw,22px);z-index:5;pointer-events:none}
+  .float{position:absolute;color:#ffe94a;text-shadow:2px 2px 0 #000;font-weight:bold;z-index:6;
+    pointer-events:none;white-space:nowrap;font-size:min(4.5vw,24px);transition:transform 1s linear,opacity 1s linear}
+  #touchControls{position:absolute;right:12px;bottom:14px;display:none;z-index:8;
+    grid-template-columns:64px 64px;gap:10px;touch-action:none}
+  .tbtn{width:64px;height:64px;border-radius:50%;box-sizing:border-box;padding:0;margin:0;
+    border:2px solid rgba(255,233,242,.55);background:rgba(90,16,64,.45);color:#ffe9f2;
+    font-family:inherit;font-size:13px;font-weight:bold;display:flex;align-items:center;
+    justify-content:center;user-select:none;-webkit-user-select:none;touch-action:none;
+    box-shadow:none;cursor:pointer}
+  .tbtn:active{background:rgba(255,90,122,.75);transform:none;box-shadow:none}
+  @media (max-width:900px){#touchControls{display:grid}}
+  #milestone{position:absolute;top:15%;left:50%;transform:translate(-50%,-8px);z-index:9;
+    background:rgba(16,10,44,.88);border:2px solid #8adfff;color:#bfeaff;padding:10px 20px;
+    border-radius:12px;font-size:min(3.8vw,18px);text-shadow:1px 1px 0 #000;opacity:0;
+    transition:opacity .3s,transform .3s;pointer-events:none;max-width:86%;box-sizing:border-box;text-align:center}
+  #milestone.show{opacity:1;transform:translate(-50%,0)}
+  #recordBanner{position:absolute;top:32%;left:0;width:100%;text-align:center;z-index:9;
+    font-size:min(10vw,58px);font-weight:bold;color:#ffe94a;opacity:0;pointer-events:none;
+    text-shadow:4px 4px 0 #8e1e3c,0 0 26px #ffb700;transition:opacity .25s,transform 2.6s ease-out}
+  #recordBanner.show{opacity:1;transform:translateY(-46px)}
+  #thunder{position:absolute;left:0;top:0;width:100%;height:100%;z-index:11;pointer-events:none;
+    background:#06030f;opacity:0;transition:opacity .7s}
+  .confetti{position:absolute;top:-20px;z-index:12;width:10px;height:14px;pointer-events:none}
+  #soundBtn{position:absolute;left:12px;bottom:14px;z-index:15;font-family:inherit;font-size:13px;
+    padding:6px 12px;margin:0;background:rgba(90,16,64,.6);color:#ffe9f2;
+    border:1px solid rgba(255,233,242,.5);border-radius:10px;box-shadow:none}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><span id="score">0 m</span><span id="teeth"></span><span id="hi"></span></div>
+<div id="milestone"></div>
+<div id="recordBanner">NEW RECORD!</div>
+<div id="thunder"></div>
+<div id="touchControls">
+  <button class="tbtn" id="btnLeft">LEFT</button>
+  <button class="tbtn" id="btnRight">RIGHT</button>
+  <button class="tbtn" id="btnDuck">DUCK</button>
+  <button class="tbtn" id="btnJump">JUMP</button>
+</div>
+<div id="start" class="overlay">
+  <h1>GRANDMA DENTURES</h1>
+  <p>Hallway of Doom: Retirement Home Rampage</p>
+  <p>You are Ethel's runaway dentures. Chomp residents, wheelchairs and furious cats.
+     Bite from above for bonus NOM points -- but a face-first crash cracks a tooth.
+     Lose 3 teeth and your smile falls apart.</p>
+  <ul style="text-align:left">
+    <li>SPACE / tap / swipe up: JUMP (chomp!)</li>
+    <li>LEFT-RIGHT arrows / swipe: switch lane</li>
+    <li>DOWN arrow / swipe down: duck under tall hazards</li>
+    <li>On touch screens: use the JUMP / LEFT / RIGHT / DUCK buttons at bottom right</li>
+  </ul>
+  <p id="mutatorLine" style="color:#ffd76e;font-weight:bold"></p>
+  <button id="startBtn">START CHOMPING</button>
+</div>
+<div id="over" class="overlay hidden">
+  <h2>SMILE DESTROYED</h2>
+  <p id="overLine"></p>
+  <p id="finalScore"></p>
+  <button id="againBtn">GLUE BACK ON AND RETRY</button>
+</div>
+<button id="soundBtn">SOUND: ON</button>
+<script src="story.js"></script>
+<script src="shared/meta.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
